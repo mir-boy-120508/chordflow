@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f5f7">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Chord Flow — 動画とコードを、ひとつに。</title>
+<style>
+:root{color-scheme:light;--bg:#f5f5f7;--panel:rgba(255,255,255,.78);--ink:#1d1d1f;--muted:#77777d;--line:rgba(0,0,0,.08);--blue:#087aff;--shadow:0 18px 55px rgba(20,25,40,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;letter-spacing:-.02em}
+button,input{font:inherit}button{cursor:pointer}.wrap{max-width:1120px;margin:auto;padding:0 24px}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(245,245,247,.78);backdrop-filter:blur(18px);position:sticky;top:0;z-index:10}
+.brand{font-size:19px;font-weight:750;letter-spacing:-.045em}.brand span{color:var(--blue)}.topnote{font-size:12px;color:var(--muted)}
+.hero{padding:54px 0 30px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--blue);text-transform:uppercase}.hero h1{font-size:clamp(34px,6vw,62px);line-height:1.08;letter-spacing:-.065em;margin:14px 0 12px}.hero p{font-size:15px;color:var(--muted);line-height:1.8;margin:0;max-width:650px}
+.song-picker{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 22px}.song-button{border:1px solid var(--line);background:#fff;color:#333;padding:11px 17px;border-radius:999px;font-weight:650;transition:.2s}.song-button.active{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid rgba(255,255,255,.8);box-shadow:var(--shadow);border-radius:24px;overflow:hidden}
+.video-wrap{background:#000;aspect-ratio:16/9;position:relative}.video-wrap #player,.video-wrap iframe{width:100%;height:100%;position:absolute;inset:0}
+.video-placeholder{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#20232b,#090a0d);font-size:14px}
+.video-meta{padding:20px 22px 18px}.song-title{font-size:24px;font-weight:750;letter-spacing:-.04em;margin:0 0 5px}.artist{color:var(--muted);font-size:13px}
+.player-actions{display:flex;gap:9px;align-items:center;margin-top:16px;flex-wrap:wrap}.action{border:0;border-radius:999px;padding:10px 15px;background:#1d1d1f;color:#fff;font-weight:650;font-size:13px}.action.secondary{background:#ececf0;color:#222}.status{font-size:12px;color:var(--muted);margin-left:auto}
+.chord-panel{padding:22px;min-height:100%}.small-label{font-size:11px;color:var(--muted);font-weight:750;letter-spacing:.12em}.current-chord{font-size:clamp(64px,9vw,104px);line-height:1.08;font-weight:780;letter-spacing:-.08em;margin:15px 0 4px;min-height:108px;display:flex;align-items:center}
+.chord-caption{font-size:13px;color:var(--muted)}.next-row{border-top:1px solid var(--line);margin-top:23px;padding-top:17px;display:flex;justify-content:space-between;align-items:center}.next-chord{font-size:24px;font-weight:700}.next-time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.progress-area{margin-top:23px}.progress-head{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:9px;font-variant-numeric:tabular-nums}.seek{width:100%;accent-color:var(--blue);cursor:pointer}
+.timeline-panel{margin-top:18px;padding:20px 22px}.timeline-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.timeline-head h2{font-size:16px;margin:0}.timeline-head span{font-size:11px;color:var(--muted)}
+.chord-strip{display:flex;gap:7px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:thin}.chord-chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;min-width:62px;text-align:center}.chord-chip b{display:block;font-size:15px}.chord-chip small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.chord-chip.active{background:#e8f2ff;border-color:#9ac8ff;color:#075fc4}
+.details{display:flex;gap:22px;flex-wrap:wrap;margin-top:17px;color:var(--muted);font-size:12px}.details strong{color:var(--ink);font-weight:700}
+footer{padding:34px 0 50px;color:var(--muted);font-size:11px;line-height:1.8}.notice{padding:13px 15px;background:#fff8e7;border:1px solid #f2e4bd;border-radius:14px;color:#6e5a2d;font-size:11px;line-height:1.7;margin-top:18px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.hero{padding-top:38px}.chord-panel{min-height:0}.current-chord{min-height:80px}.status{width:100%;margin:2px 0 0}.wrap{padding:0 16px}header .wrap{padding:0 16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="width:100%;display:flex;align-items:center;justify-content:space-between"><div class="brand">Chord<span>Flow</span></div><div class="topnote">VIDEO × CHORD SYNC</div></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">A simple music companion</div><h1>動画とコードを、<br>ひとつに。</h1><p>動画の再生位置に合わせてコードが自動で切り替わります。曲を選んで再生するだけ。練習に必要な情報を、ひとつの画面にまとめました。</p></section>
+<nav class="song-picker" id="songPicker" aria-label="曲を選択"></nav>
+<section class="grid">
+  <div class="panel">
+    <div class="video-wrap"><div id="player"></div><div class="video-placeholder" id="placeholder">動画プレーヤーを準備しています…</div></div>
+    <div class="video-meta"><h2 class="song-title" id="songTitle">—</h2><div class="artist" id="artist">—</div><div id="videoFallback" style="display:none;margin-top:12px;font-size:13px"><a id="youtubeLink" href="#" target="_blank" rel="noopener noreferrer" style="color:#087aff;font-weight:650">YouTubeで動画を開く ↗</a></div>
+      <div class="player-actions"><button class="action" id="playBtn">再生</button><button class="action secondary" id="pauseBtn">一時停止</button><button class="action secondary" id="restartBtn">最初から</button><span class="status" id="status">プレーヤー接続待ち</span></div>
+    </div>
+  </div>
+  <aside class="panel chord-panel">
+    <div class="small-label">NOW PLAYING CHORD</div><div class="current-chord" id="currentChord">—</div><div class="chord-caption" id="chordCaption">動画を再生するとコードが同期します。</div>
+    <div class="next-row"><div><div class="small-label">NEXT</div><div class="next-chord" id="nextChord">—</div></div><div class="next-time" id="nextTime">—</div></div>
+    <div class="progress-area"><div class="progress-head"><span>VIDEO POSITION</span><span id="timeText">00:00 / 00:00</span></div><input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="動画の再生位置"></div>
+    <div class="details"><span>テンポ <strong id="bpmText">—</strong></span><span>同期開始 <strong id="startText">—</strong></span></div>
+  </aside>
+</section>
+<section class="panel timeline-panel"><div class="timeline-head"><h2>コード進行</h2><span id="chordCount">—</span></div><div class="chord-strip" id="chordStrip"></div></section>
+<div class="notice">このサイト自体に広告枠・広告配信コードはありません。動画はYouTubeの埋め込みプレーヤーを使用するため、動画内やYouTube側の広告表示はこのサイトから制御できません。YouTubeの仕様上、HTMLファイルを file:// で直接開くと再生できない場合があります。HTTPSで公開したページでの確認を推奨します。動画の公開設定・埋め込み許可によっても再生できない場合があります。</div>
+</main>
+<footer class="wrap">ChordFlow · 個人利用向けのオリジナル再生ページ<br>コード情報は、提供されたHTMLに含まれるコード表示データと同期設定を読み取り、動画の再生時間に合わせて表示する仕組みとして再構成しています。歌詞本文・元サイトの画像・デザインは使用していません。</footer>
+<script>
+const SONGS = [{"title":"千本桜","artist":"黒うさP","videoId":"shs0rAiwsGQ","bpm":154,"start":1.7,"tempo":[],"changes":[{"beat":0,"chord":"Dm"},{"beat":1,"chord":"C"},{"beat":2,"chord":"Dm"},{"beat":3,"chord":"C"},{"beat":4,"chord":"Dm"},{"beat":5,"chord":"C"},{"beat":6,"chord":"Dm"},{"beat":7,"chord":"F"},{"beat":8,"chord":"Dm"},{"beat":9,"chord":"C"},{"beat":10,"chord":"Dm"},{"beat":11,"chord":"C"},{"beat":12,"chord":"Dm"},{"beat":13,"chord":"F"},{"beat":14,"chord":"Gm"},{"beat":15,"chord":"Am"},{"beat":16,"chord":"B♭"},{"beat":18,"chord":"C"},{"beat":20,"chord":"Dm"},{"beat":24,"chord":"B♭"},{"beat":26,"chord":"C"},{"beat":28,"chord":"Dm"},{"beat":32,"chord":"B♭"},{"beat":34,"chord":"C"},{"beat":36,"chord":"Dm"},{"beat":40,"chord":"B♭"},{"beat":42,"chord":"C"},{"beat":44,"chord":"Dm"},{"beat":48,"chord":"B♭"},{"beat":50,"chord":"C"},{"beat":52,"chord":"Dm"},{"beat":56,"chord":"B♭"},{"beat":58,"chord":"C"},{"beat":60,"chord":"Dm"},{"beat":64,"chord":"B♭"},{"beat":66,"chord":"C"},{"beat":68,"chord":"Dm"},{"beat":72,"chord":"B♭"},{"beat":74,"chord":"C"},{"beat":76,"chord":"Dm"},{"beat":80,"chord":"Dm"},{"beat":84,"chord":"B♭"},{"beat":86,"chord":"C"},{"beat":88,"chord":"Dm"},{"beat":92,"chord":"B♭"},{"beat":94,"chord":"C"},{"beat":96,"chord":"Dm"},{"beat":100,"chord":"B♭"},{"beat":102,"chord":"C"},{"beat":104,"chord":"Dm"},{"beat":108,"chord":"B♭"},{"beat":110,"chord":"C"},{"beat":112,"chord":"B♭"},{"beat":116,"chord":"F"},{"beat":120,"chord":"B♭"},{"beat":122,"chord":"C"},{"beat":124,"chord":"Dm"},{"beat":128,"chord":"B♭"},{"beat":132,"chord":"F"},{"beat":136,"chord":"G7"},{"beat":140,"chord":"A"},{"beat":144,"chord":"Dm"},{"beat":146,"chord":"B♭"},{"beat":148,"chord":"C"},{"beat":150,"chord":"F"},{"beat":152,"chord":"Dm"},{"beat":154,"chord":"B♭"},{"beat":156,"chord":"C"},{"beat":158,"chord":"F"},{"beat":160,"chord":"Dm"},{"beat":162,"chord":"B♭"},{"beat":164,"chord":"C"},{"beat":166,"chord":"F"},{"beat":168,"chord":"B♭"},{"beat":170,"chord":"Am7"},{"beat":172,"chord":"B♭"},{"beat":173,"chord":"C"},{"beat":174,"chord":"Dm"},{"beat":176,"chord":"Dm"},{"beat":178,"chord":"B♭"},{"beat":180,"chord":"C"},{"beat":182,"chord":"F"},{"beat":184,"chord":"Dm"},{"beat":186,"chord":"B♭"},{"beat":188,"chord":"C"},{"beat":190,"chord":"F"},{"beat":192,"chord":"Dm"},{"beat":194,"chord":"B♭"},{"beat":196,"chord":"C"},{"beat":198,"chord":"F"},{"beat":200,"chord":"B♭"},{"beat":202,"chord":"Am7"},{"beat":204,"chord":"B♭"},{"beat":205,"chord":"C"},{"beat":206,"chord":"Dm"},{"beat":208,"chord":"B♭"},{"beat":210,"chord":"C"},{"beat":212,"chord":"Dm"},{"beat":216,"chord":"B♭"},{"beat":218,"chord":"C"},{"beat":220,"chord":"Dm"},{"beat":224,"chord":"B♭"},{"beat":226,"chord":"C"},{"beat":228,"chord":"Dm"},{"beat":232,"chord":"B♭"},{"beat":234,"chord":"C"},{"beat":236,"chord":"Dm"},{"beat":240,"chord":"Dm"},{"beat":244,"chord":"B♭"},{"beat":246,"chord":"C"},{"beat":248,"chord":"Dm"},{"beat":252,"chord":"B♭"},{"beat":254,"chord":"C"},{"beat":256,"chord":"Dm"},{"beat":260,"chord":"B♭"},{"beat":262,"chord":"C"},{"beat":264,"chord":"Dm"},{"beat":268,"chord":"B♭"},{"beat":270,"chord":"C"},{"beat":272,"chord":"B♭"},{"beat":276,"chord":"F"},{"beat":280,"chord":"B♭"},{"beat":282,"chord":"C"},{"beat":284,"chord":"Dm"},{"beat":288,"chord":"B♭"},{"beat":292,"chord":"F"},{"beat":296,"chord":"G7"},{"beat":300,"chord":"A"},{"beat":304,"chord":"Dm"},{"beat":306,"chord":"B♭"},{"beat":308,"chord":"C"},{"beat":310,"chord":"F"},{"beat":312,"chord":"Dm"},{"beat":314,"chord":"B♭"},{"beat":316,"chord":"C"},{"beat":318,"chord":"F"},{"beat":320,"chord":"Dm"},{"beat":322,"chord":"B♭"},{"beat":324,"chord":"C"},{"beat":326,"chord":"F"},{"beat":328,"chord":"B♭"},{"beat":330,"chord":"Am7"},{"beat":332,"chord":"B♭"},{"beat":333,"chord":"C"},{"beat":334,"chord":"Dm"},{"beat":336,"chord":"Dm"},{"beat":338,"chord":"B♭"},{"beat":340,"chord":"C"},{"beat":342,"chord":"F"},{"beat":344,"chord":"Dm"},{"beat":346,"chord":"B♭"},{"beat":348,"chord":"C"},{"beat":350,"chord":"F"},{"beat":352,"chord":"Dm"},{"beat":354,"chord":"B♭"},{"beat":356,"chord":"C"},{"beat":358,"chord":"F"},{"beat":360,"chord":"B♭"},{"beat":362,"chord":"Am7"},{"beat":364,"chord":"B♭"},{"beat":365,"chord":"C"},{"beat":366,"chord":"Dm"},{"beat":368,"chord":"Dm"},{"beat":370,"chord":"B♭"},{"beat":372,"chord":"C"},{"beat":374,"chord":"Dm"},{"beat":376,"chord":"Dm"},{"beat":378,"chord":"B♭"},{"beat":380,"chord":"C"},{"beat":382,"chord":"A"},{"beat":384,"chord":"Dm"},{"beat":388,"chord":"E♭"},{"beat":392,"chord":"B♭"},{"beat":396,"chord":"C"},{"beat":398,"chord":"A"},{"beat":400,"chord":"Dm"},{"beat":404,"chord":"E♭"},{"beat":408,"chord":"B♭"},{"beat":412,"chord":"C"},{"beat":414,"chord":"A"},{"beat":416,"chord":"B♭"},{"beat":418,"chord":"C"},{"beat":420,"chord":"Dm"},{"beat":424,"chord":"B♭"},{"beat":426,"chord":"C"},{"beat":428,"chord":"Dm"},{"beat":432,"chord":"B♭"},{"beat":434,"chord":"C"},{"beat":436,"chord":"Dm"},{"beat":440,"chord":"B♭"},{"beat":442,"chord":"C"},{"beat":444,"chord":"Dm"},{"beat":448,"chord":"B♭"},{"beat":452,"chord":"F"},{"beat":456,"chord":"B♭"},{"beat":458,"chord":"C"},{"beat":460,"chord":"Dm"},{"beat":464,"chord":"B♭"},{"beat":468,"chord":"F"},{"beat":472,"chord":"G7"},{"beat":476,"chord":"A"},{"beat":480,"chord":"Dm"},{"beat":482,"chord":"B♭"},{"beat":484,"chord":"C"},{"beat":486,"chord":"F"},{"beat":488,"chord":"Dm"},{"beat":490,"chord":"B♭"},{"beat":492,"chord":"C"},{"beat":494,"chord":"F"},{"beat":496,"chord":"Dm"},{"beat":498,"chord":"B♭"},{"beat":500,"chord":"C"},{"beat":502,"chord":"F"},{"beat":504,"chord":"B♭"},{"beat":506,"chord":"Am7"},{"beat":508,"chord":"B♭"},{"beat":509,"chord":"C"},{"beat":510,"chord":"Dm"},{"beat":512,"chord":"Em"},{"beat":514,"chord":"C"},{"beat":516,"chord":"D"},{"beat":518,"chord":"G"},{"beat":520,"chord":"Em"},{"beat":522,"chord":"C"},{"beat":524,"chord":"D"},{"beat":526,"chord":"G"},{"beat":528,"chord":"Em"},{"beat":530,"chord":"C"},{"beat":532,"chord":"D"},{"beat":534,"chord":"G"},{"beat":536,"chord":"C"},{"beat":538,"chord":"Bm"},{"beat":540,"chord":"C"},{"beat":541,"chord":"D"},{"beat":542,"chord":"Em"},{"beat":544,"chord":"C"},{"beat":546,"chord":"D"},{"beat":548,"chord":"Em"},{"beat":552,"chord":"C"},{"beat":554,"chord":"D"},{"beat":556,"chord":"Em"},{"beat":560,"chord":"C"},{"beat":562,"chord":"D"},{"beat":564,"chord":"Em"},{"beat":568,"chord":"C"},{"beat":570,"chord":"D"},{"beat":572,"chord":"Em"},{"beat":576,"chord":"C"},{"beat":578,"chord":"D"},{"beat":580,"chord":"Em"},{"beat":584,"chord":"C"},{"beat":586,"chord":"D"},{"beat":588,"chord":"Em"},{"beat":592,"chord":"C"},{"beat":594,"chord":"D"},{"beat":596,"chord":"Em"},{"beat":600,"chord":"C"},{"beat":602,"chord":"D"},{"beat":604,"chord":"Em"}],"totalBeats":612},{"title":"吉原ラメント","artist":"亜沙 feat.重音テト","videoId":"Gm2Tc0-2Q34","bpm":192,"start":5.414,"tempo":[{"beat":28,"bpm":191},{"beat":64,"bpm":192},{"beat":552,"bpm":191},{"beat":556,"bpm":192}],"changes":[{"beat":0,"chord":"B♭m7"},{"beat":8,"chord":"E♭m7"},{"beat":12,"chord":"Fm7"},{"beat":16,"chord":"B♭m7"},{"beat":24,"chord":"E♭m7"},{"beat":28,"chord":"Fm7"},{"beat":32,"chord":"B♭m7"},{"beat":36,"chord":"A♭6"},{"beat":40,"chord":"G♭"},{"beat":44,"chord":"D♭"},{"beat":45,"chord":"A♭"},{"beat":46,"chord":"D♭"},{"beat":48,"chord":"B♭m7"},{"beat":52,"chord":"A♭6"},{"beat":56,"chord":"G♭"},{"beat":60,"chord":"D♭"},{"beat":61,"chord":"A♭"},{"beat":62,"chord":"D♭"},{"beat":64,"chord":"N.C."},{"beat":68,"chord":"B♭m7"},{"beat":76,"chord":"G♭maj7"},{"beat":84,"chord":"Fm7"},{"beat":92,"chord":"G♭"},{"beat":96,"chord":"A♭"},{"beat":100,"chord":"B♭m7"},{"beat":108,"chord":"G♭maj7"},{"beat":116,"chord":"Fm7"},{"beat":124,"chord":"G♭"},{"beat":128,"chord":"A♭"},{"beat":132,"chord":"G♭"},{"beat":136,"chord":"A♭"},{"beat":140,"chord":"B♭m7"},{"beat":144,"chord":"Fm7"},{"beat":148,"chord":"G♭"},{"beat":152,"chord":"A♭"},{"beat":156,"chord":"B♭sus4"},{"beat":160,"chord":"B♭"},{"beat":164,"chord":"B♭m7"},{"beat":168,"chord":"G♭maj7"},{"beat":172,"chord":"A♭7"},{"beat":176,"chord":"D♭"},{"beat":180,"chord":"B♭m7"},{"beat":184,"chord":"E♭m7"},{"beat":188,"chord":"A♭7"},{"beat":192,"chord":"D♭"},{"beat":194,"chord":"A♭"},{"beat":196,"chord":"B♭m7"},{"beat":200,"chord":"G♭maj7"},{"beat":204,"chord":"A♭7"},{"beat":208,"chord":"D♭"},{"beat":212,"chord":"B♭m"},{"beat":216,"chord":"B♭mM7"},{"beat":220,"chord":"B♭m7"},{"beat":224,"chord":"Gm7-5"},{"beat":228,"chord":"G♭"},{"beat":236,"chord":"A♭"},{"beat":244,"chord":"B♭m7"},{"beat":248,"chord":"A♭6"},{"beat":252,"chord":"G♭"},{"beat":256,"chord":"D♭"},{"beat":257,"chord":"A♭"},{"beat":258,"chord":"D♭"},{"beat":260,"chord":"B♭m7"},{"beat":264,"chord":"A♭6"},{"beat":268,"chord":"G♭"},{"beat":272,"chord":"D♭"},{"beat":273,"chord":"A♭"},{"beat":274,"chord":"D♭"},{"beat":276,"chord":"B♭m7"},{"beat":284,"chord":"G♭"},{"beat":292,"chord":"Fm7"},{"beat":300,"chord":"G♭"},{"beat":304,"chord":"A♭"},{"beat":308,"chord":"G♭"},{"beat":312,"chord":"A♭"},{"beat":316,"chord":"B♭m7"},{"beat":320,"chord":"Fm7"},{"beat":324,"chord":"G♭"},{"beat":328,"chord":"A♭"},{"beat":332,"chord":"B♭sus4"},{"beat":336,"chord":"B♭"},{"beat":340,"chord":"B♭m7"},{"beat":344,"chord":"G♭maj7"},{"beat":348,"chord":"A♭7"},{"beat":352,"chord":"D♭"},{"beat":356,"chord":"B♭m7"},{"beat":360,"chord":"E♭m7"},{"beat":364,"chord":"A♭7"},{"beat":368,"chord":"D♭"},{"beat":370,"chord":"A♭"},{"beat":372,"chord":"B♭m7"},{"beat":376,"chord":"G♭maj7"},{"beat":380,"chord":"A♭7"},{"beat":384,"chord":"D♭"},{"beat":388,"chord":"B♭m"},{"beat":392,"chord":"B♭mM7"},{"beat":396,"chord":"B♭m7"},{"beat":400,"chord":"Gm7-5"},{"beat":404,"chord":"G♭"},{"beat":412,"chord":"A♭"},{"beat":420,"chord":"B♭m7"},{"beat":424,"chord":"A♭9"},{"beat":428,"chord":"G♭"},{"beat":432,"chord":"D♭"},{"beat":436,"chord":"B♭m7"},{"beat":440,"chord":"A♭9"},{"beat":444,"chord":"G♭"},{"beat":448,"chord":"D♭"},{"beat":452,"chord":"G♭"},{"beat":456,"chord":"A♭"},{"beat":460,"chord":"Fm7"},{"beat":464,"chord":"B♭m7"},{"beat":468,"chord":"Bmaj7"},{"beat":476,"chord":"D♭"},{"beat":480,"chord":"B♭"},{"beat":484,"chord":"G"},{"beat":488,"chord":"Aadd9"},{"beat":492,"chord":"Dmaj7"},{"beat":496,"chord":"Bm7"},{"beat":500,"chord":"G"},{"beat":504,"chord":"A6"},{"beat":508,"chord":"Bsus4"},{"beat":512,"chord":"B"},{"beat":516,"chord":"N.C."},{"beat":520,"chord":"Bm7"},{"beat":524,"chord":"Gmaj7"},{"beat":528,"chord":"A7"},{"beat":532,"chord":"D"},{"beat":536,"chord":"Bm7"},{"beat":540,"chord":"Em7"},{"beat":544,"chord":"A7"},{"beat":545,"chord":"N.C."},{"beat":552,"chord":"Bm7"},{"beat":556,"chord":"Gmaj7"},{"beat":560,"chord":"A7"},{"beat":564,"chord":"D"},{"beat":568,"chord":"Bm7"},{"beat":572,"chord":"Em7"},{"beat":576,"chord":"A7"},{"beat":580,"chord":"D"},{"beat":582,"chord":"A"},{"beat":584,"chord":"Bm7"},{"beat":588,"chord":"Gmaj7"},{"beat":592,"chord":"A7"},{"beat":596,"chord":"B♭aug"},{"beat":600,"chord":"Bm"},{"beat":604,"chord":"BmM7"},{"beat":608,"chord":"Bm7"},{"beat":612,"chord":"G#m7-5"},{"beat":616,"chord":"G"},{"beat":624,"chord":"A"},{"beat":632,"chord":"Bm7"},{"beat":636,"chord":"A6"},{"beat":640,"chord":"G"},{"beat":644,"chord":"D"},{"beat":645,"chord":"A"},{"beat":646,"chord":"D"},{"beat":648,"chord":"Bm7"},{"beat":652,"chord":"A6"},{"beat":656,"chord":"G"},{"beat":660,"chord":"D"},{"beat":661,"chord":"A"},{"beat":662,"chord":"D"},{"beat":664,"chord":"Bm7"},{"beat":668,"chord":"A6"},{"beat":672,"chord":"G"},{"beat":676,"chord":"D"},{"beat":677,"chord":"A"},{"beat":678,"chord":"D"},{"beat":680,"chord":"Bm7"},{"beat":684,"chord":"A6"},{"beat":688,"chord":"G"},{"beat":692,"chord":"D"},{"beat":693,"chord":"A"},{"beat":694,"chord":"D"},{"beat":696,"chord":"Bm7"},{"beat":700,"chord":"D"},{"beat":704,"chord":"G"},{"beat":708,"chord":"D"}],"totalBeats":712}];
+let selected = 0, player = null, ready = false, timer = null, lastChordIndex = -1, dragging = false;
+const $ = id => document.getElementById(id);
+function fmt(sec){if(!Number.isFinite(sec)||sec<0)sec=0;const m=Math.floor(sec/60),s=Math.floor(sec%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function tempoSegments(song){
+  const points=[{beat:0,bpm:song.bpm},...song.tempo].sort((a,b)=>a.beat-b.beat);
+  let elapsed=0;
+  return points.map((p,i)=>{if(i>0)elapsed+=(p.beat-points[i-1].beat)*60/points[i-1].bpm;return {...p,time:elapsed}});
+}
+function beatAt(song, seconds){
+  const elapsed=seconds-song.start;
+  if(elapsed<0)return -1;
+  const segs=tempoSegments(song);
+  let seg=segs[0];
+  for(const s of segs){if(s.time<=elapsed)seg=s;else break;}
+  return seg.beat+(elapsed-seg.time)*seg.bpm/60;
+}
+function timeAtBeat(song, beat){
+  const segs=tempoSegments(song);let seg=segs[0];
+  for(const s of segs){if(s.beat<=beat)seg=s;else break;}
+  return song.start+seg.time+(beat-seg.beat)*60/seg.bpm;
+}
+function chordIndexAt(song, beat){
+  let lo=0,hi=song.changes.length-1,ans=-1;
+  while(lo<=hi){const mid=(lo+hi)>>1;if(song.changes[mid].beat<=beat){ans=mid;lo=mid+1}else hi=mid-1}
+  return ans;
+}
+function renderPicker(){
+  $('songPicker').innerHTML='';
+  SONGS.forEach((s,i)=>{const b=document.createElement('button');b.className='song-button'+(i===selected?' active':'');b.textContent=s.title;b.onclick=()=>selectSong(i);$('songPicker').appendChild(b)});
+}
+function renderSongInfo(){
+ const s=SONGS[selected];$('songTitle').textContent=s.title;$('artist').textContent=s.artist;$('youtubeLink').href='https://www.youtube.com/watch?v='+s.videoId;
+ $('bpmText').textContent=s.tempo.length?`${s.bpm} BPM（途中変化あり）`:`${s.bpm} BPM`;
+ $('startText').textContent=fmt(s.start);$('chordCount').textContent=`${s.changes.length} 回のコード表示`;
+ $('chordStrip').innerHTML='';
+ s.changes.forEach((c,i)=>{const el=document.createElement('div');el.className='chord-chip';el.id='chip'+i;el.innerHTML=`<b></b><small></small>`;el.querySelector('b').textContent=c.chord;el.querySelector('small').textContent=fmt(timeAtBeat(s,c.beat));$('chordStrip').appendChild(el)});
+ $('currentChord').textContent='—';$('nextChord').textContent='—';$('chordCaption').textContent='動画を再生するとコードが同期します。';lastChordIndex=-1;updateProgress(0,0);
+}
+function selectSong(i){
+ selected=i;renderPicker();renderSongInfo();
+ if(player&&ready){player.loadVideoById(SONGS[selected].videoId);$('status').textContent='動画を読み込み中…';$('placeholder').style.display='grid'}
+}
+function updateProgress(current,duration){
+ if(!dragging){$('seek').value=duration?Math.round(current/duration*1000):0}
+ $('timeText').textContent=`${fmt(current)} / ${fmt(duration)}`;
+}
+function sync(){
+ if(!ready||!player)return;
+ const s=SONGS[selected],current=player.getCurrentTime(),duration=player.getDuration();
+ updateProgress(current,duration);
+ const beat=beatAt(s,current),idx=chordIndexAt(s,beat);
+ if(idx>=0){
+   const c=s.changes[idx],next=s.changes[idx+1];
+   $('currentChord').textContent=c.chord;
+   $('chordCaption').textContent=`${idx+1} / ${s.changes.length} · ${fmt(timeAtBeat(s,c.beat))} から`;
+   $('nextChord').textContent=next?next.chord:'最後のコード';
+   $('nextTime').textContent=next?`切替 ${fmt(timeAtBeat(s,next.beat))}`:'';
+   if(idx!==lastChordIndex){
+     document.querySelectorAll('.chord-chip.active').forEach(x=>x.classList.remove('active'));
+     const chip=$('chip'+idx);if(chip){chip.classList.add('active');chip.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}
+     lastChordIndex=idx;
+   }
+ }else{
+   $('currentChord').textContent='—';$('nextChord').textContent=s.changes[0].chord;$('chordCaption').textContent='コード同期開始前です。';
+ }
+}
+function onYouTubeIframeAPIReady(){
+ const isWebOrigin = location.protocol === 'https:' || location.protocol === 'http:';
+ const playerVars = {playsinline:1,rel:0,enablejsapi:1};
+ // YouTubeは埋め込み元の識別にHTTP(S)のorigin/referrerを必要とする場合がある。
+ // file:// で直接開いた場合はoriginがnullになるため、HTTPS公開時に正しい値を渡す。
+ if(isWebOrigin) playerVars.origin = location.origin;
+ $('youtubeLink').href = 'https://www.youtube.com/watch?v=' + SONGS[selected].videoId;
+ player=new YT.Player('player',{videoId:SONGS[selected].videoId,width:'100%',height:'100%',playerVars,events:{
+  onReady:()=>{ready=true;$('placeholder').style.display='none';$('status').textContent='準備完了';$('videoFallback').style.display='none';timer=setInterval(sync,80);},
+  onStateChange:e=>{$('status').textContent=e.data===1?'再生中':e.data===2?'一時停止':e.data===0?'再生終了':'待機中';if(e.data!==-1)$('placeholder').style.display='none';},
+  onError:e=>{
+   const messages={2:'動画IDまたは設定に問題があります。',5:'動画プレーヤーで再生できませんでした。',100:'動画が見つからないか、公開されていません。',101:'動画の所有者が外部サイトでの再生を許可していません。',150:'動画の所有者が外部サイトでの再生を許可していません。',153:'接続元情報をYouTubeに渡せませんでした。HTTPSで公開したページから開いてください。'};
+   $('status').textContent='YouTube再生エラー '+e.data;
+   $('placeholder').style.display='grid';
+   $('placeholder').textContent=messages[e.data]||'動画を再生できませんでした。';
+   $('videoFallback').style.display='block';
+  }
+ }});
+}
+$('playBtn').onclick=()=>{if(ready)player.playVideo()};
+$('pauseBtn').onclick=()=>{if(ready)player.pauseVideo()};
+$('restartBtn').onclick=()=>{if(ready)player.seekTo(0,true)};
+$('seek').addEventListener('input',()=>{dragging=true;const d=ready?player.getDuration():0;updateProgress(d*Number($('seek').value)/1000,d)});
+$('seek').addEventListener('change',()=>{if(ready){player.seekTo(player.getDuration()*Number($('seek').value)/1000,true)}dragging=false});
+renderPicker();renderSongInfo();
+const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
+</script>
+</body></html>
